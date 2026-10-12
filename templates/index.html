@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Netmap Dashboard</title>
+</head>
+<body>
+    <h1>Netzwerk-Dashboard</h1>
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>IP-Adresse</th>
+                <th>Name</th>
+                <th>Offene Ports</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for geraet in geraete %}
+            <tr>
+                <td>{{ geraet.ip }}</td>
+                <td>{{ geraet.name }}</td>
+                <td>{{ geraet.ports }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

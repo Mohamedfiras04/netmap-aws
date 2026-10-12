@@ -1,10 +1,24 @@
-from flask import Flask
+from flask import Flask, render_template
+from scan.scann import scan_to_list
+from scann.scann_port import prüfe_ports
 
 app = Flask(__name__)
 
+
 @app.route("/")
 def home():
-    return "Hallo! Hier kommt bald mein Netzwerk-Dashboard."
+    
+    geraete = scan_to_list("192.168.0.0/24")
+    print(f"FIRAS{geraete}")
+    
+    return render_template("index.html", geraete=geraete)
+
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+@app.route("/portscann/<ip>")
+def portscan(ip):
+    gefonnet_port=prüfe_ports(ip)
+    return render_template("port_scann.html",ip=ip,gefonnet_port=gefonnet_port)
+    
