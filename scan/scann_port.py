@@ -18,7 +18,7 @@ def prüfe_ports(ip):
             open_ports.append({"port":port , "name":name})
         sock.close()
   
-    with ThreadPoolExecutor(max_workers=100)as pull:
+    with ThreadPoolExecutor(max_workers=200)as pull:
         for p in range (1,1400):
             pull.submit( check_ports,p)
        

@@ -2,27 +2,123 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Netmap Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dot {
+            width: 12px; height: 12px;
+            background: #3fb950;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #3fb950;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .subtitle { color: #8b949e; margin-bottom: 30px; font-size: 14px; }
+
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead {
+            background: #21262d;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8b949e;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-top: 1px solid #30363d;
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #1c2128;
+        }
+
+        td a {
+            color: #58a6ff;
+            text-decoration: none;
+            font-family: 'Consolas', monospace;
+            font-weight: 600;
+        }
+
+        td a:hover { text-decoration: underline; }
+
+        .name { color: #e6edf3; }
+
+        .count {
+            color: #8b949e;
+            font-size: 13px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-    <h1>Netzwerk-Dashboard</h1>
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>IP-Adresse</th>
-                <th>Name</th>
-                <th>Offene Ports</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for geraet in geraete %}
-            <tr>
-                <td>{{ geraet.ip }}</td>
-                <td>{{ geraet.name }}</td>
-                <td>{{ geraet.ports }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="container">
+        <h1><span class="dot"></span> Netzwerk-Dashboard</h1>
+        <p class="subtitle">Aktive Geräte im Netzwerk · klicke auf eine IP für die Port-Details</p>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>IP-Adresse</th>
+                        <th>Gerätename</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for geraet in geraete %}
+                    <tr>
+                        <td><a href="/portscann/{{ geraet.ip }}">{{ geraet.ip }}</a></td>
+                        <td class="name">{{ geraet.name }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="count">{{ geraete|length }} Geräte gefunden</p>
+    </div>
 </body>
 </html>

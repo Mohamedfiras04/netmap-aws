@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Ports von {{ ip }}</title>
+</head>
+<body>
+    <h1>Offene Ports von {{ ip }}</h1>
+    <a href="/">← zurück zur Übersicht</a>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Port</th>
+                <th>Dienst</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in gefonnet_port %}
+            <tr>
+                <td>{{ p.port }}</td>
+                <td>{{ p.name }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
