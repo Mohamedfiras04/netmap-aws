@@ -2,27 +2,192 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ports von {{ ip }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: radial-gradient(circle at top, #161b22 0%, #0d1117 100%);
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container { max-width: 950px; margin: 0 auto; }
+
+        .back {
+            color: #8b949e;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 24px;
+            transition: color 0.2s;
+        }
+        .back:hover { color: #58a6ff; }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 30px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .logo {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, #1f6feb, #58a6ff);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .header-text h1 { font-size: 22px; margin-bottom: 4px; }
+        .header-text .ip-badge {
+            font-family: 'Consolas', monospace;
+            color: #58a6ff;
+        }
+        .header-text p { color: #8b949e; font-size: 14px; }
+
+        .stats { display: flex; gap: 16px; margin-bottom: 30px; }
+        .stat {
+            flex: 1;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .stat .num { font-size: 28px; font-weight: 700; color: #3fb950; }
+        .stat .label { color: #8b949e; font-size: 13px; margin-top: 4px; }
+
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        th {
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8b949e;
+            background: #1c2128;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-top: 1px solid #21262d;
+        }
+
+        tbody tr:hover { background: #1c2128; }
+
+        .port-num {
+            font-family: 'Consolas', monospace;
+            font-weight: 700;
+            color: #3fb950;
+            font-size: 15px;
+        }
+
+        .service {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #e6edf3;
+        }
+        .service-icon {
+            width: 28px; height: 28px;
+            background: #21262d;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .badge-open {
+            background: rgba(63, 185, 80, 0.15);
+            color: #3fb950;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .empty {
+            padding: 50px;
+            text-align: center;
+            color: #8b949e;
+        }
+        .empty .big { font-size: 40px; margin-bottom: 12px; }
+    </style>
 </head>
 <body>
-    <h1>Offene Ports von {{ ip }}</h1>
-    <a href="/">← zurück zur Übersicht</a>
+    <div class="container">
+        <a href="/" class="back">← zurück zur Übersicht</a>
 
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>Port</th>
-                <th>Dienst</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for p in gefonnet_port %}
-            <tr>
-                <td>{{ p.port }}</td>
-                <td>{{ p.name }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <div class="header">
+            <div class="logo">🔍</div>
+            <div class="header-text">
+                <h1>Port-Scan · <span class="ip-badge">{{ ip }}</span></h1>
+                <p>Offene Ports und erkannte Dienste</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="num">{{ gefonnet_port|length }}</div>
+                <div class="label">Offene Ports gefunden</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Port</th>
+                        <th>Dienst</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in gefonnet_port %}
+                    <tr>
+                        <td><span class="port-num">{{ p.port }}</span></td>
+                        <td>
+                            <div class="service">
+                                <div class="service-icon">
+                                    {% if p.name == 'http' or p.name == 'https' %}🌐
+                                    {% elif p.name == 'domain' %}🧭
+                                    {% elif 'microsoft' in p.name or 'netbios' in p.name or p.name == 'epmap' %}🪟
+                                    {% elif p.name == 'ssh' %}🔑
+                                    {% else %}⚙️{% endif %}
+                                </div>
+                                {{ p.name }}
+                            </div>
+                        </td>
+                        <td><span class="badge-open">offen</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if gefonnet_port|length == 0 %}
+            <div class="empty">
+                <div class="big">🔒</div>
+                Keine offenen Ports gefunden
+            </div>
+            {% endif %}
+        </div>
+    </div>
 </body>
 </html>

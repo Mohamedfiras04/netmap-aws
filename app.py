@@ -1,16 +1,23 @@
-from flask import Flask, render_template
-from scan.scann import scan_to_list
-from scan.scann_port import prüfe_ports
+from flask import Flask, render_template, request, jsonify 
+
+import json
+import os
 
 app = Flask(__name__)
+DATEI="daten.json"
+def speichere_daten(daten):
+    with open (DATEI, "w") as f :
+        json.dump(daten,f)
+def lade_daten ():
+    if os.path.exists(DATEI):
+        with open (DATEI,"r") as f :
+            return json.load(f)
+    return[]
 
 
 @app.route("/")
 def home():
-    
-    geraete = scan_to_list("192.168.0.0/24")
-    print(f"FIRAS{geraete}")
-    
+    geraete=lade_daten()
     return render_template("index.html", geraete=geraete)
 
 
@@ -18,8 +25,23 @@ def home():
 
 @app.route("/portscann/<ip>")
 def portscan(ip):
-    gefonnet_port=prüfe_ports(ip)
-    return render_template("port_scann.html", ip=ip, gefonnet_port=gefonnet_port)    
+    ipsinfo = lade_daten()
+    portsinfo=[]
+    for ipinfo in ipsinfo : 
+        if ipinfo["ip"] == ip :
+            portsinfo=ipinfo.get("ports",[])
+            break
+
+         
+
+
+    return render_template("port_scann.html", ip=ip, gefonnet_port=portsinfo)  
+  
+@app.route("/api/upload", methods=["POST"])
+def upload ():
+    daten=request.get_json()
+    speichere_daten(daten)
+    return jsonify({"status": "ok", "anzahl": len(daten)})
 
 if __name__ == "__main__":
     app.run(debug=True)
