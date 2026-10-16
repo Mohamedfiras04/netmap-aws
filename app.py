@@ -1,5 +1,7 @@
 from flask import Flask, render_template, request, jsonify 
-
+from werkzeug.security import generate_password_hash
+import secrets
+import sqlite3
 import json
 import os
 
@@ -14,6 +16,14 @@ def lade_daten ():
             return json.load(f)
     return[]
 
+@app.route("/register"methods=["GET","POST"])
+def register():
+    if request.methode=="POST":
+        name=request.from["name"]
+        login= request.from["login"]
+        passwort=request.from["passwort"]
+        passwort_hash = generate_password_hash(passwort)
+        token = secrets.token_hex(16)
 
 @app.route("/")
 def home():
