@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login · Netmap</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3;
+               min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 32px; width: 100%; max-width: 380px; }
+        h1 { font-size: 22px; margin-bottom: 20px; }
+        label { display: block; font-size: 13px; color: #8b949e; margin: 14px 0 6px; }
+        input { width: 100%; padding: 10px 12px; background: #0d1117; border: 1px solid #30363d;
+                border-radius: 8px; color: #e6edf3; font-size: 15px; }
+        input:focus { outline: none; border-color: #58a6ff; }
+        button { width: 100%; margin-top: 22px; padding: 11px; background: #238636; color: #fff;
+                 border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
+        button:hover { background: #2ea043; }
+        .fehler { background: rgba(248,81,73,.15); color: #f85149; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+        .link { margin-top: 18px; font-size: 14px; color: #8b949e; text-align: center; }
+        .link a { color: #58a6ff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🛰️ Netmap Login</h1>
+        {% if fehler %}<p class="fehler">{{ fehler }}</p>{% endif %}
+        <form method="POST">
+            <label for="login">Login</label>
+            <input id="login" type="text" name="login" required autofocus>
+            <label for="passwort">Passwort</label>
+            <input id="passwort" type="password" name="passwort" required>
+            <button type="submit">Einloggen</button>
+        </form>
+        <p class="link">Noch kein Konto? <a href="/register">Registrieren</a></p>
+    </div>
+</body>
+</html>

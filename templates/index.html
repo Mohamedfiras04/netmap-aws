@@ -34,19 +34,38 @@
             font-weight: 600; text-decoration: none;
         }
         .ip:hover { text-decoration: underline; }
+        .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+        .aktionen { display: flex; gap: 10px; align-items: center; }
+        .btn { padding: 9px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; border: 1px solid #30363d; color: #e6edf3; }
+        .btn:hover { border-color: #8b949e; }
+        .btn-gruen { background: #238636; border-color: #238636; color: #fff; }
+        .btn-gruen:hover { background: #2ea043; }
+        .leer { padding: 40px; text-align: center; color: #8b949e; line-height: 1.7; }
+        .zeit { color: #8b949e; font-size: 13px; }
     </style>
     <meta http-equiv="refresh" content="60">
 </head>
 <body>
     <div class="container">
-        <h1>🛰️ Netzwerk-Dashboard</h1>
-        <p class="subtitle">Aktive Geräte · by M.F.C · klicke auf eine IP für die Ports</p>
+        <div class="top">
+            <div>
+                <h1>🛰️ Netzwerk-Dashboard</h1>
+                <p class="subtitle">Hallo {{ name }} · klicke auf eine IP für die Ports</p>
+            </div>
+            <div class="aktionen">
+                <a href="/download" class="btn btn-gruen">⬇ Scanner herunterladen</a>
+                <a href="/logout" class="btn">Logout</a>
+            </div>
+        </div>
         <div class="card">
+            {% if geraete %}
             <table>
                 <thead>
                     <tr>
                         <th>IP-Adresse</th>
                         <th>Gerätename</th>
+                        <th>Offene Ports</th>
+                        <th>Zuletzt gesehen</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -54,10 +73,18 @@
                     <tr>
                         <td><a href="/portscann/{{ geraet.ip }}" class="ip">{{ geraet.ip }}</a></td>
                         <td>{{ geraet.name }}</td>
+                        <td>{{ geraet.ports|length }}</td>
+                        <td class="zeit">{{ geraet.zuletzt_gesehen }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <div class="leer">
+                Noch keine Geräte.<br>
+                Lade den Scanner herunter, entpacke ihn und starte <b>START-netmap.bat</b>.
+            </div>
+            {% endif %}
         </div>
     </div>
 </body>
