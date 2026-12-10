@@ -2,16 +2,42 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Registrieren</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrieren · Netmap</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3;
+               min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 32px; width: 100%; max-width: 380px; }
+        h1 { font-size: 22px; margin-bottom: 20px; }
+        label { display: block; font-size: 13px; color: #8b949e; margin: 14px 0 6px; }
+        input { width: 100%; padding: 10px 12px; background: #0d1117; border: 1px solid #30363d;
+                border-radius: 8px; color: #e6edf3; font-size: 15px; }
+        input:focus { outline: none; border-color: #58a6ff; }
+        button { width: 100%; margin-top: 22px; padding: 11px; background: #238636; color: #fff;
+                 border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
+        button:hover { background: #2ea043; }
+        .fehler { background: rgba(248,81,73,.15); color: #f85149; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+        .hinweis { font-size: 12px; color: #8b949e; margin-top: 6px; }
+        .link { margin-top: 18px; font-size: 14px; color: #8b949e; text-align: center; }
+        .link a { color: #58a6ff; text-decoration: none; }
+    </style>
 </head>
 <body>
-    <h1>Registrieren</h1>
-    <form method="POST">
-        <p>Name: <input type="text" name="name" required></p>
-        <p>Login: <input type="text" name="login" required></p>
-        <p>Passwort: <input type="password" name="passwort" required></p>
-        <button type="submit">Registrieren</button>
-    </form>
-    <p>Schon ein Konto? <a href="/login">Hier einloggen</a></p>
+    <div class="card">
+        <h1>🛰️ Konto erstellen</h1>
+        {% if fehler %}<p class="fehler">{{ fehler }}</p>{% endif %}
+        <form method="POST">
+            <label for="name">Name</label>
+            <input id="name" type="text" name="name" required>
+            <label for="login">Login</label>
+            <input id="login" type="text" name="login" required>
+            <label for="passwort">Passwort</label>
+            <input id="passwort" type="password" name="passwort" minlength="8" required>
+            <p class="hinweis">Mindestens 8 Zeichen</p>
+            <button type="submit">Registrieren</button>
+        </form>
+        <p class="link">Schon ein Konto? <a href="/login">Einloggen</a></p>
+    </div>
 </body>
 </html>

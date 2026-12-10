@@ -24,7 +24,7 @@ def prüfe_ports(ip):
        
     return open_ports
 
-        s
+        
         
 if __name__ == "__main__":
     print(prüfe_ports("192.168.0.166"))        
