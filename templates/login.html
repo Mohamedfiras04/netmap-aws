@@ -1,39 +1,114 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login · Netmap</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3;
-               min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 32px; width: 100%; max-width: 380px; }
-        h1 { font-size: 22px; margin-bottom: 20px; }
-        label { display: block; font-size: 13px; color: #8b949e; margin: 14px 0 6px; }
-        input { width: 100%; padding: 10px 12px; background: #0d1117; border: 1px solid #30363d;
-                border-radius: 8px; color: #e6edf3; font-size: 15px; }
-        input:focus { outline: none; border-color: #58a6ff; }
-        button { width: 100%; margin-top: 22px; padding: 11px; background: #238636; color: #fff;
-                 border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
-        button:hover { background: #2ea043; }
-        .fehler { background: rgba(248,81,73,.15); color: #f85149; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
-        .link { margin-top: 18px; font-size: 14px; color: #8b949e; text-align: center; }
-        .link a { color: #58a6ff; text-decoration: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · NETMAP</title>
+<style>
+  :root{
+    --bg:#070b11; --panel:#0b1420; --panel-2:#0e1a28;
+    --line:rgba(34,227,255,.14); --line-2:rgba(34,227,255,.30);
+    --cyan:#22e3ff; --green:#2bff88; --dim:#7589a0; --text:#dce7f2; --danger:#ff5c7a;
+    --mono:ui-monospace,"Cascadia Code","JetBrains Mono","Consolas",monospace;
+    --sans:"Segoe UI",system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:var(--sans); color:var(--text); min-height:100vh; padding:24px;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(800px 500px at 50% -10%, rgba(34,227,255,.1), transparent 60%),
+      radial-gradient(600px 500px at 50% 120%, rgba(43,255,136,.06), transparent 55%),
+      var(--bg);
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.3; z-index:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:44px 44px; -webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);
+            mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);
+  }
+  .bg-radar{position:fixed; left:50%; top:50%; width:720px; height:720px; transform:translate(-50%,-50%);
+    border-radius:50%; z-index:0; pointer-events:none; opacity:.55;
+    -webkit-mask-image:radial-gradient(circle,#000 45%,transparent 72%); mask-image:radial-gradient(circle,#000 45%,transparent 72%)}
+  .bg-radar .bring{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; border:1px solid rgba(34,227,255,.12)}
+  .bg-radar .b100{width:100%; height:100%} .bg-radar .b75{width:75%; height:75%} .bg-radar .b50{width:50%; height:50%} .bg-radar .b25{width:25%; height:25%}
+  .bg-radar .bcross,.bg-radar .bcross2{position:absolute; background:rgba(34,227,255,.1)}
+  .bg-radar .bcross{left:0; right:0; top:50%; height:1px} .bg-radar .bcross2{top:0; bottom:0; left:50%; width:1px}
+  .bg-radar .bsweep{position:absolute; inset:0; border-radius:50%; overflow:hidden; animation:spin 9s linear infinite}
+  .bg-radar .bsweep::before{content:""; position:absolute; left:50%; top:50%; width:50%; height:50%; transform-origin:top left;
+    background:conic-gradient(from 0deg, rgba(43,255,136,.28), rgba(43,255,136,.08) 30deg, transparent 70deg)}
+  @media(max-width:760px){.bg-radar{width:440px; height:440px}}
+
+  .card{position:relative; z-index:1; width:100%; max-width:380px;
+        background:linear-gradient(180deg,var(--panel),var(--panel-2)); border:1px solid var(--line-2);
+        border-radius:18px; padding:30px 30px 26px; box-shadow:0 0 50px rgba(34,227,255,.08)}
+  .credit{font-family:var(--mono); font-size:10px; letter-spacing:1.4px; text-transform:uppercase; text-align:center;
+          color:var(--cyan); opacity:.8; margin-bottom:18px}
+  .credit b{color:var(--green); font-weight:700}
+
+  .scope{width:104px; height:104px; border-radius:50%; position:relative; margin:0 auto 14px;
+    background:radial-gradient(circle,rgba(43,255,136,.08),transparent 72%);
+    border:1px solid var(--line-2); box-shadow:inset 0 0 26px rgba(34,227,255,.1), 0 0 20px rgba(34,227,255,.12)}
+  .ring{position:absolute; border-radius:50%; border:1px solid rgba(34,227,255,.16); left:50%; top:50%; transform:translate(-50%,-50%)}
+  .ring.r1{width:62%; height:62%}
+  .cross,.cross2{position:absolute; background:rgba(34,227,255,.12)}
+  .cross{left:0; right:0; top:50%; height:1px} .cross2{top:0; bottom:0; left:50%; width:1px}
+  .sweep{position:absolute; inset:0; border-radius:50%; overflow:hidden; animation:spin 3.4s linear infinite}
+  .sweep::before{content:""; position:absolute; left:50%; top:50%; width:50%; height:50%; transform-origin:top left;
+    background:conic-gradient(from 0deg, rgba(43,255,136,.5), rgba(43,255,136,.14) 24deg, transparent 60deg)}
+  .center{position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2.5px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan)}
+
+  .brand{font-family:var(--mono); font-size:22px; font-weight:700; letter-spacing:4px; text-align:center; color:#fff}
+  .brand span{color:var(--cyan)}
+  .tag{font-family:var(--mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--dim); text-align:center; margin-top:4px; margin-bottom:22px}
+
+  label{display:block; font-family:var(--mono); font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--dim); margin:16px 0 7px}
+  input{width:100%; padding:11px 13px; background:rgba(7,11,17,.6); border:1px solid var(--line);
+        border-radius:9px; color:var(--text); font-size:15px; font-family:var(--mono); transition:.18s}
+  input:focus{outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,227,255,.12)}
+  button{width:100%; margin-top:24px; padding:12px; font-family:var(--mono); font-size:14px; letter-spacing:1px; font-weight:700;
+         background:rgba(43,255,136,.12); color:var(--green); border:1px solid rgba(43,255,136,.5); border-radius:9px; cursor:pointer; transition:.18s}
+  button:hover{background:rgba(43,255,136,.2); box-shadow:0 0 20px rgba(43,255,136,.3)}
+  .error{background:rgba(255,92,122,.1); border:1px solid rgba(255,92,122,.35); color:var(--danger);
+         padding:10px 13px; border-radius:9px; font-size:13px; margin-bottom:4px}
+  .link{margin-top:20px; font-size:13px; color:var(--dim); text-align:center; font-family:var(--mono)}
+  .link a{color:var(--cyan); text-decoration:none}
+  .link a:hover{text-shadow:0 0 10px rgba(34,227,255,.5)}
+
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.sweep,.bsweep{animation:none}}
+</style>
 </head>
 <body>
-    <div class="card">
-        <h1>🛰️ Netmap Login</h1>
-        {% if fehler %}<p class="fehler">{{ fehler }}</p>{% endif %}
-        <form method="POST">
-            <label for="login">Login</label>
-            <input id="login" type="text" name="login" required autofocus>
-            <label for="passwort">Passwort</label>
-            <input id="passwort" type="password" name="passwort" required>
-            <button type="submit">Einloggen</button>
-        </form>
-        <p class="link">Noch kein Konto? <a href="/register">Registrieren</a></p>
+  <div class="bg-radar">
+    <div class="bring b100"></div><div class="bring b75"></div><div class="bring b50"></div><div class="bring b25"></div>
+    <div class="bcross"></div><div class="bcross2"></div>
+    <div class="bsweep"></div>
+  </div>
+  <div class="card">
+    <div class="credit">&#47;&#47; generated by <b>Mohamed Firas Charfeddine</b></div>
+
+    <div class="scope">
+      <div class="ring r1"></div>
+      <div class="cross"></div><div class="cross2"></div>
+      <div class="sweep"></div>
+      <div class="center"></div>
     </div>
+
+    <div class="brand">NET<span>MAP</span></div>
+    <div class="tag">network scanner</div>
+
+    {% if fehler %}<p class="error">{{ fehler }}</p>{% endif %}
+
+    <form method="POST">
+      <label for="login">Login</label>
+      <input id="login" type="text" name="login" required autofocus>
+      <label for="passwort">Password</label>
+      <input id="passwort" type="password" name="passwort" required>
+      <button type="submit">Sign in</button>
+    </form>
+
+    <p class="link">No account yet? <a href="/register">Create one</a></p>
+  </div>
 </body>
 </html>

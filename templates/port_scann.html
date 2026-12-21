@@ -1,193 +1,110 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ports von {{ ip }}</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ports · {{ ip }} · NETMAP</title>
+<style>
+  :root{
+    --bg:#070b11; --panel:#0b1420; --panel-2:#0e1a28;
+    --line:rgba(34,227,255,.14); --line-2:rgba(34,227,255,.30);
+    --cyan:#22e3ff; --green:#2bff88; --dim:#7589a0; --text:#dce7f2; --amber:#ffc23d;
+    --mono:ui-monospace,"Cascadia Code","JetBrains Mono","Consolas",monospace;
+    --sans:"Segoe UI",system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:var(--sans); color:var(--text); min-height:100vh; padding:28px 20px 60px;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(34,227,255,.08), transparent 60%),
+      radial-gradient(700px 500px at 110% 10%, rgba(43,255,136,.06), transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.35; z-index:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:44px 44px; -webkit-mask-image:radial-gradient(circle at 50% 0,#000,transparent 80%);
+            mask-image:radial-gradient(circle at 50% 0,#000,transparent 80%);
+  }
+  .wrap{max-width:950px; margin:0 auto; position:relative; z-index:1}
+  .credit{font-family:var(--mono); font-size:11px; letter-spacing:1.6px; text-transform:uppercase; text-align:center;
+          color:var(--cyan); opacity:.85; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--line)}
+  .credit b{color:var(--green); font-weight:700}
 
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: radial-gradient(circle at top, #161b22 0%, #0d1117 100%);
-            color: #e6edf3;
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
+  .back{font-family:var(--mono); font-size:13px; color:var(--dim); text-decoration:none; display:inline-flex; gap:6px; margin-bottom:22px; transition:.18s}
+  .back:hover{color:var(--cyan)}
 
-        .container { max-width: 950px; margin: 0 auto; }
+  .header{display:flex; align-items:center; gap:18px; margin-bottom:26px; padding-bottom:22px; border-bottom:1px solid var(--line)}
+  .scope{width:70px; height:70px; border-radius:50%; position:relative; flex:none;
+    background:radial-gradient(circle,rgba(43,255,136,.08),transparent 72%);
+    border:1px solid var(--line-2); box-shadow:inset 0 0 20px rgba(34,227,255,.1), 0 0 16px rgba(34,227,255,.12)}
+  .scope .ring{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:60%; height:60%; border-radius:50%; border:1px solid rgba(34,227,255,.16)}
+  .scope .sweep{position:absolute; inset:0; border-radius:50%; overflow:hidden; animation:spin 3.4s linear infinite}
+  .scope .sweep::before{content:""; position:absolute; left:50%; top:50%; width:50%; height:50%; transform-origin:top left;
+    background:conic-gradient(from 0deg, rgba(43,255,136,.5), rgba(43,255,136,.14) 24deg, transparent 60deg)}
+  .scope .center{position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2.5px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan)}
+  .htext h1{font-family:var(--mono); font-size:20px; font-weight:700; letter-spacing:1px; color:#fff; margin-bottom:5px}
+  .htext h1 .ip{color:var(--cyan)}
+  .htext p{font-size:13px; color:var(--dim)}
 
-        .back {
-            color: #8b949e;
-            text-decoration: none;
-            font-size: 14px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 24px;
-            transition: color 0.2s;
-        }
-        .back:hover { color: #58a6ff; }
+  .stats{display:flex; gap:16px; margin-bottom:24px}
+  .stat{background:linear-gradient(180deg,var(--panel),var(--panel-2)); border:1px solid var(--line); border-radius:14px; padding:18px 22px; min-width:160px}
+  .stat .n{font-family:var(--mono); font-size:30px; font-weight:700; color:var(--green); text-shadow:0 0 18px rgba(43,255,136,.4)}
+  .stat .l{font-size:12px; color:var(--dim); margin-top:6px}
 
-        .header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 30px;
-            padding-bottom: 24px;
-            border-bottom: 1px solid #30363d;
-        }
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel-2)); border:1px solid var(--line); border-radius:16px; overflow:hidden}
+  table{width:100%; border-collapse:collapse}
+  thead th{text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--dim);
+           padding:14px 20px; background:rgba(7,11,17,.5); border-bottom:1px solid var(--line)}
+  tbody td{padding:15px 20px; border-top:1px solid var(--line); font-size:14px}
+  tbody tr:hover{background:rgba(34,227,255,.05)}
+  .port{font-family:var(--mono); font-weight:700; color:var(--green); font-size:15px}
+  .svc{display:inline-flex; align-items:center; gap:10px; font-family:var(--mono); color:var(--text)}
+  .svc .dot{width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan)}
+  .badge{font-family:var(--mono); font-size:11px; letter-spacing:.5px; color:var(--green); border:1px solid rgba(43,255,136,.35);
+         background:rgba(43,255,136,.08); padding:3px 11px; border-radius:20px}
+  .empty{padding:50px 20px; text-align:center; color:var(--dim); font-family:var(--mono); font-size:14px}
 
-        .logo {
-            width: 52px; height: 52px;
-            background: linear-gradient(135deg, #1f6feb, #58a6ff);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-        }
-
-        .header-text h1 { font-size: 22px; margin-bottom: 4px; }
-        .header-text .ip-badge {
-            font-family: 'Consolas', monospace;
-            color: #58a6ff;
-        }
-        .header-text p { color: #8b949e; font-size: 14px; }
-
-        .stats { display: flex; gap: 16px; margin-bottom: 30px; }
-        .stat {
-            flex: 1;
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 12px;
-            padding: 20px;
-        }
-        .stat .num { font-size: 28px; font-weight: 700; color: #3fb950; }
-        .stat .label { color: #8b949e; font-size: 13px; margin-top: 4px; }
-
-        .card {
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        table { width: 100%; border-collapse: collapse; }
-
-        th {
-            text-align: left;
-            padding: 14px 20px;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #8b949e;
-            background: #1c2128;
-        }
-
-        td {
-            padding: 16px 20px;
-            border-top: 1px solid #21262d;
-        }
-
-        tbody tr:hover { background: #1c2128; }
-
-        .port-num {
-            font-family: 'Consolas', monospace;
-            font-weight: 700;
-            color: #3fb950;
-            font-size: 15px;
-        }
-
-        .service {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: #e6edf3;
-        }
-        .service-icon {
-            width: 28px; height: 28px;
-            background: #21262d;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-        }
-
-        .badge-open {
-            background: rgba(63, 185, 80, 0.15);
-            color: #3fb950;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .empty {
-            padding: 50px;
-            text-align: center;
-            color: #8b949e;
-        }
-        .empty .big { font-size: 40px; margin-bottom: 12px; }
-    </style>
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.sweep{animation:none}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <a href="/" class="back">← zurück zur Übersicht</a>
+<div class="wrap">
+  <div class="credit">&#47;&#47; generated by <b>Mohamed Firas Charfeddine</b></div>
+  <a href="/" class="back">&#x2190; back to overview</a>
 
-        <div class="header">
-            <div class="logo">🔍</div>
-            <div class="header-text">
-                <h1>Port-Scan · <span class="ip-badge">{{ ip }}</span></h1>
-                <p>Offene Ports und erkannte Dienste</p>
-            </div>
-        </div>
-
-        <div class="stats">
-            <div class="stat">
-                <div class="num">{{ gefonnet_port|length }}</div>
-                <div class="label">Offene Ports gefunden</div>
-            </div>
-        </div>
-
-        <div class="card">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Port</th>
-                        <th>Dienst</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for p in gefonnet_port %}
-                    <tr>
-                        <td><span class="port-num">{{ p.port }}</span></td>
-                        <td>
-                            <div class="service">
-                                <div class="service-icon">
-                                    {% if p.name == 'http' or p.name == 'https' %}🌐
-                                    {% elif p.name == 'domain' %}🧭
-                                    {% elif 'microsoft' in p.name or 'netbios' in p.name or p.name == 'epmap' %}🪟
-                                    {% elif p.name == 'ssh' %}🔑
-                                    {% else %}⚙️{% endif %}
-                                </div>
-                                {{ p.name }}
-                            </div>
-                        </td>
-                        <td><span class="badge-open">offen</span></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% if gefonnet_port|length == 0 %}
-            <div class="empty">
-                <div class="big">🔒</div>
-                Keine offenen Ports gefunden
-            </div>
-            {% endif %}
-        </div>
+  <div class="header">
+    <div class="scope"><div class="ring"></div><div class="sweep"></div><div class="center"></div></div>
+    <div class="htext">
+      <h1>Port scan &middot; <span class="ip">{{ ip }}</span></h1>
+      <p>Open ports and detected services</p>
     </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n">{{ gefonnet_port|length }}</div><div class="l">Open ports found</div></div>
+  </div>
+
+  <div class="panel">
+    {% if gefonnet_port %}
+    <table>
+      <thead><tr><th>Port</th><th>Service</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for p in gefonnet_port %}
+        <tr>
+          <td><span class="port">{{ p.port }}</span></td>
+          <td><span class="svc"><span class="dot"></span>{{ p.name }}</span></td>
+          <td><span class="badge">open</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No open ports found.</div>
+    {% endif %}
+  </div>
+</div>
 </body>
 </html>

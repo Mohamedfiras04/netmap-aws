@@ -1,91 +1,247 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NETMAP · Dashboard</title>
+<meta http-equiv="refresh" content="60">
+<style>
+  :root{
+    --bg:#070b11; --panel:#0b1420; --panel-2:#0e1a28;
+    --line:rgba(34,227,255,.14); --line-2:rgba(34,227,255,.30);
+    --cyan:#22e3ff; --green:#2bff88; --dim:#7589a0; --text:#dce7f2;
+    --danger:#ff5c7a; --amber:#ffc23d;
+    --mono:ui-monospace,"Cascadia Code","JetBrains Mono","Consolas",monospace;
+    --sans:"Segoe UI",system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:var(--sans); color:var(--text); min-height:100vh; padding:28px 20px 60px;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(34,227,255,.08), transparent 60%),
+      radial-gradient(700px 500px at 110% 10%, rgba(43,255,136,.06), transparent 55%),
+      linear-gradient(0deg,var(--bg),var(--bg));
+    background-attachment:fixed;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.35; z-index:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:44px 44px; -webkit-mask-image:radial-gradient(circle at 50% 0,#000,transparent 80%);
+            mask-image:radial-gradient(circle at 50% 0,#000,transparent 80%);
+  }
+  .wrap{max-width:1000px; margin:0 auto; position:relative; z-index:1}
+  .credit{font-family:var(--mono); font-size:11px; letter-spacing:1.6px; text-transform:uppercase; text-align:center;
+          color:var(--cyan); opacity:.85; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--line)}
+  .credit b{color:var(--green); font-weight:700}
 
-    <title>Netmap Dashboard</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: #0d1117;
-            color: #e6edf3;
-            padding: 40px 20px;
-        }
-        .container { max-width: 900px; margin: 0 auto; }
-        h1 { font-size: 26px; margin-bottom: 8px; }
-        .subtitle { color: #8b949e; margin-bottom: 24px; font-size: 14px; }
-        .card {
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-        table { width: 100%; border-collapse: collapse; }
-        th {
-            text-align: left; padding: 14px 20px;
-            font-size: 12px; text-transform: uppercase;
-            color: #8b949e; background: #1c2128;
-        }
-        td { padding: 16px 20px; border-top: 1px solid #30363d; }
-        tbody tr:hover { background: #1c2128; }
-        .ip {
-            color: #58a6ff; font-family: monospace;
-            font-weight: 600; text-decoration: none;
-        }
-        .ip:hover { text-decoration: underline; }
-        .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-        .aktionen { display: flex; gap: 10px; align-items: center; }
-        .btn { padding: 9px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; border: 1px solid #30363d; color: #e6edf3; }
-        .btn:hover { border-color: #8b949e; }
-        .btn-gruen { background: #238636; border-color: #238636; color: #fff; }
-        .btn-gruen:hover { background: #2ea043; }
-        .leer { padding: 40px; text-align: center; color: #8b949e; line-height: 1.7; }
-        .zeit { color: #8b949e; font-size: 13px; }
-    </style>
-    <meta http-equiv="refresh" content="60">
+  .top{display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:26px}
+  .brand{display:flex; align-items:center; gap:12px}
+  .mark{width:38px; height:38px; border-radius:50%; position:relative; flex:none;
+        border:1px solid var(--line-2); box-shadow:0 0 18px rgba(34,227,255,.35) inset, 0 0 14px rgba(34,227,255,.25)}
+  .mark::before{content:""; position:absolute; inset:5px; border-radius:50%; border:1px solid rgba(43,255,136,.5)}
+  .mark::after{content:""; position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-3px; border-radius:50%;
+        background:var(--green); box-shadow:0 0 10px var(--green)}
+  .brand h1{font-family:var(--mono); font-size:20px; font-weight:700; letter-spacing:3px; color:#fff}
+  .brand h1 span{color:var(--cyan)}
+  .brand .tag{font-family:var(--mono); font-size:11px; letter-spacing:2px; color:var(--dim); text-transform:uppercase}
+  .actions{display:flex; gap:10px; align-items:center}
+  .btn{font-family:var(--mono); font-size:13px; letter-spacing:.5px; text-decoration:none; padding:10px 16px;
+       border-radius:9px; border:1px solid var(--line-2); color:var(--text); display:inline-flex; gap:8px; align-items:center; transition:.18s}
+  .btn:hover{border-color:var(--cyan); box-shadow:0 0 16px rgba(34,227,255,.25)}
+  .btn-dl{background:rgba(43,255,136,.08); border-color:rgba(43,255,136,.45); color:var(--green)}
+  .btn-dl:hover{background:rgba(43,255,136,.16); box-shadow:0 0 18px rgba(43,255,136,.3)}
+
+  .hero{display:grid; grid-template-columns:320px 1fr; gap:22px; margin-bottom:22px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel-2)); border:1px solid var(--line);
+         border-radius:16px; position:relative; overflow:hidden}
+  .scope-wrap{padding:22px; display:flex; flex-direction:column; align-items:center; gap:14px}
+  .scope-head{align-self:stretch; display:flex; justify-content:space-between; align-items:center;
+              font-family:var(--mono); font-size:11px; letter-spacing:1.5px; color:var(--dim); text-transform:uppercase}
+  .live{display:inline-flex; align-items:center; gap:7px; color:var(--green)}
+  .live b{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); animation:blink 1.4s ease-in-out infinite}
+
+  .scope{width:262px; height:262px; border-radius:50%; position:relative; flex:none;
+    background:radial-gradient(circle,rgba(43,255,136,.07),transparent 72%);
+    border:1px solid var(--line-2);
+    box-shadow:inset 0 0 50px rgba(34,227,255,.08), 0 0 30px rgba(34,227,255,.1)}
+  .ring{position:absolute; border-radius:50%; border:1px solid rgba(34,227,255,.14); left:50%; top:50%; transform:translate(-50%,-50%)}
+  .ring.r1{width:66%; height:66%} .ring.r2{width:33%; height:33%}
+  .cross,.cross2{position:absolute; background:rgba(34,227,255,.12)}
+  .cross{left:0; right:0; top:50%; height:1px} .cross2{top:0; bottom:0; left:50%; width:1px}
+  .sweep{position:absolute; inset:0; border-radius:50%; overflow:hidden; animation:spin 3.6s linear infinite}
+  .sweep::before{content:""; position:absolute; left:50%; top:50%; width:50%; height:50%; transform-origin:top left;
+    background:conic-gradient(from 0deg, rgba(43,255,136,.45), rgba(43,255,136,.14) 24deg, transparent 60deg)}
+  .sweep::after{content:""; position:absolute; left:50%; top:0; bottom:50%; width:1px; background:linear-gradient(var(--green),transparent)}
+  .blip{position:absolute; width:9px; height:9px; margin:-4.5px; border-radius:50%; background:var(--green);
+        box-shadow:0 0 10px var(--green); animation:ping 2.6s ease-out infinite}
+  .blip.host{background:var(--cyan); box-shadow:0 0 10px var(--cyan)}
+  .blip::after{content:""; position:absolute; inset:-5px; border-radius:50%; border:1px solid currentColor; opacity:.5; color:inherit}
+  .center{position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%;
+          background:var(--cyan); box-shadow:0 0 12px var(--cyan)}
+
+  .status{padding:22px; display:flex; flex-direction:column; gap:16px}
+  .hello{font-family:var(--mono); font-size:13px; color:var(--dim)}
+  .hello b{color:var(--cyan); font-weight:700}
+  .tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+  @media(max-width:460px){.tiles{grid-template-columns:1fr 1fr}}
+  .tile{background:rgba(7,11,17,.5); border:1px solid var(--line); border-radius:12px; padding:14px}
+  .tile .n{font-family:var(--mono); font-size:30px; font-weight:700; line-height:1; color:var(--green); text-shadow:0 0 18px rgba(43,255,136,.4)}
+  .tile.cy .n{color:var(--cyan); text-shadow:0 0 18px rgba(34,227,255,.4)}
+  .tile .l{font-size:12px; color:var(--dim); margin-top:8px; letter-spacing:.3px}
+  .bar{height:6px; border-radius:6px; background:rgba(34,227,255,.1); overflow:hidden; margin-top:4px}
+  .bar i{display:block; height:100%; width:64%; background:linear-gradient(90deg,var(--cyan),var(--green)); animation:scan 2.6s ease-in-out infinite}
+  .barlabel{display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--dim); margin-bottom:6px; letter-spacing:1px}
+
+  .guide{padding:22px; margin-bottom:22px}
+  .guide h2{font-family:var(--mono); font-size:14px; letter-spacing:1.5px; text-transform:uppercase; color:var(--cyan); margin-bottom:4px}
+  .guide .sub{font-size:13px; color:var(--dim); margin-bottom:18px}
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  @media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:420px){.steps{grid-template-columns:1fr}}
+  .step{background:rgba(7,11,17,.5); border:1px solid var(--line); border-radius:12px; padding:16px; position:relative}
+  .step .num{font-family:var(--mono); font-size:12px; font-weight:700; color:var(--green); width:26px; height:26px; border-radius:50%;
+             display:flex; align-items:center; justify-content:center; border:1px solid rgba(43,255,136,.45); margin-bottom:12px; box-shadow:0 0 12px rgba(43,255,136,.2)}
+  .step h3{font-size:14px; font-weight:600; margin-bottom:6px; color:#fff}
+  .step p{font-size:12.5px; color:var(--dim); line-height:1.6}
+  .step code{font-family:var(--mono); color:var(--cyan); background:rgba(34,227,255,.1); padding:1px 6px; border-radius:5px; font-size:12px}
+  .note{margin-top:16px; display:flex; gap:10px; align-items:flex-start; font-size:12.5px; color:var(--amber);
+        background:rgba(255,194,61,.07); border:1px solid rgba(255,194,61,.25); border-radius:10px; padding:11px 14px; line-height:1.6}
+  .note b{color:var(--amber)}
+
+  .tbl-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding:0 2px}
+  .tbl-head h2{font-family:var(--mono); font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim)}
+  .tbl-head h2 span{color:var(--green)}
+  table{width:100%; border-collapse:collapse}
+  thead th{text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--dim);
+           padding:14px 20px; background:rgba(7,11,17,.5); border-bottom:1px solid var(--line)}
+  tbody td{padding:15px 20px; border-top:1px solid var(--line); font-size:14px}
+  tbody tr:hover{background:rgba(34,227,255,.05)}
+  .ip{font-family:var(--mono); color:var(--cyan); text-decoration:none; font-weight:600}
+  .ip:hover{text-shadow:0 0 12px rgba(34,227,255,.5)}
+  .pill{font-family:var(--mono); font-size:12px; color:var(--green); border:1px solid rgba(43,255,136,.35);
+        background:rgba(43,255,136,.08); padding:2px 10px; border-radius:20px}
+  .pill.zero{color:var(--dim); border-color:var(--line); background:transparent}
+  .zeit{color:var(--dim); font-size:13px; font-family:var(--mono)}
+  .empty{padding:44px 20px; text-align:center; color:var(--dim); line-height:1.8; font-size:14px}
+  .empty b{color:var(--cyan); font-family:var(--mono)}
+  .foot{margin-top:18px; text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:.5px; color:var(--dim)}
+
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes ping{0%{transform:scale(.6);opacity:.4}40%{opacity:1}100%{transform:scale(1.25);opacity:.5}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  @keyframes scan{0%,100%{width:30%}50%{width:85%}}
+  @media(prefers-reduced-motion:reduce){.sweep,.blip,.live b,.bar i{animation:none}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="top">
-            <div>
-                <h1>🛰️ Netzwerk-Dashboard</h1>
-                <p class="subtitle">Hallo {{ name }} · klicke auf eine IP für die Ports</p>
-            </div>
-            <div class="aktionen">
-                <a href="/download" class="btn btn-gruen">⬇ Scanner herunterladen</a>
-                <a href="/logout" class="btn">Logout</a>
-            </div>
-        </div>
-        <div class="card">
-            {% if geraete %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>IP-Adresse</th>
-                        <th>Gerätename</th>
-                        <th>Offene Ports</th>
-                        <th>Zuletzt gesehen</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for geraet in geraete %}
-                    <tr>
-                        <td><a href="/portscann/{{ geraet.ip }}" class="ip">{{ geraet.ip }}</a></td>
-                        <td>{{ geraet.name }}</td>
-                        <td>{{ geraet.ports|length }}</td>
-                        <td class="zeit">{{ geraet.zuletzt_gesehen }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <div class="leer">
-                Noch keine Geräte.<br>
-                Lade den Scanner herunter, entpacke ihn und starte <b>START-netmap.bat</b>.
-            </div>
-            {% endif %}
-        </div>
+<div class="wrap">
+
+  <div class="credit">&#47;&#47; generated by <b>Mohamed Firas Charfeddine</b></div>
+
+  <div class="top">
+    <div class="brand">
+      <div class="mark"></div>
+      <div>
+        <h1>NET<span>MAP</span></h1>
+        <div class="tag">network scanner</div>
+      </div>
     </div>
+    <div class="actions">
+      <a href="/download" class="btn btn-dl">&#x2193; Download scanner</a>
+      <a href="/logout" class="btn">Logout</a>
+    </div>
+  </div>
+
+  {% set ports_total = namespace(v=0) %}
+  {% for g in geraete %}{% set ports_total.v = ports_total.v + g.ports|length %}{% endfor %}
+
+  <div class="hero">
+    <div class="panel scope-wrap">
+      <div class="scope-head">
+        <span>radar&nbsp;//&nbsp;local network</span>
+        <span class="live"><b></b>LIVE</span>
+      </div>
+      <div class="scope" id="scope">
+        <div class="ring r1"></div><div class="ring r2"></div>
+        <div class="cross"></div><div class="cross2"></div>
+        <div class="sweep"></div>
+        <div class="center"></div>
+      </div>
+    </div>
+
+    <div class="panel status">
+      <div class="hello">&gt; logged in as <b>{{ name }}</b> · click an IP to see its open ports</div>
+      <div class="tiles">
+        <div class="tile"><div class="n">{{ geraete|length }}</div><div class="l">Devices online</div></div>
+        <div class="tile cy"><div class="n">{{ ports_total.v }}</div><div class="l">Open ports</div></div>
+        <div class="tile"><div class="n">{{ geraete[0].zuletzt_gesehen if geraete else '—' }}</div><div class="l">Last scan</div></div>
+      </div>
+      <div>
+        <div class="barlabel"><span>SCANNING NETWORK</span><span>auto-refresh 60s</span></div>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel guide">
+    <h2>How to use the scanner</h2>
+    <p class="sub">The agent runs on your PC, scans your network and sends the devices here.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Download</h3><p>Click <b>Download scanner</b> &#x2014; the ZIP already contains your personal token.</p></div>
+      <div class="step"><div class="num">2</div><h3>Extract</h3><p>Unzip the file (right-click &#x2192; <code>Extract all</code>).</p></div>
+      <div class="step"><div class="num">3</div><h3>Run</h3><p>Double-click <code>START-netmap.bat</code>. Keep the window open.</p></div>
+      <div class="step"><div class="num">4</div><h3>Scans automatically</h3><p>Every minute the agent scans your network &#x2014; devices show up here on the radar.</p></div>
+    </div>
+    <div class="note"><span>&#9888;</span><span><b>Only scan your own network.</b> The <code>config.json</code> holds your token &#x2014; don't share it.</span></div>
+  </div>
+
+  <div class="tbl-head"><h2>Discovered devices <span>// {{ geraete|length }}</span></h2></div>
+  <div class="panel">
+    {% if geraete %}
+    <table>
+      <thead><tr><th>IP address</th><th>Device name</th><th>Open ports</th><th>Last seen</th></tr></thead>
+      <tbody>
+        {% for geraet in geraete %}
+        <tr>
+          <td><a class="ip" href="/portscann/{{ geraet.ip }}">{{ geraet.ip }}</a></td>
+          <td>{{ geraet.name }}</td>
+          <td><span class="pill{% if geraet.ports|length == 0 %} zero{% endif %}">{{ geraet.ports|length }}</span></td>
+          <td class="zeit">{{ geraet.zuletzt_gesehen }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No devices yet.<br>Download the scanner, extract it and run <b>START-netmap.bat</b>.</div>
+    {% endif %}
+  </div>
+
+  <div class="foot">NETMAP &#8226; only scan your own network &#8226; config.json holds your token</div>
+</div>
+
+<script id="devdata" type="application/json">{{ geraete|tojson }}</script>
+<script>
+  (function(){
+    var scope = document.getElementById('scope');
+    var data = [];
+    try { data = JSON.parse(document.getElementById('devdata').textContent) || []; } catch(e){}
+    data.forEach(function(d){
+      var s = String(d.ip || ''), h = 0;
+      for (var i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) >>> 0; }
+      var angle = (h % 360) * Math.PI/180;
+      var radius = 18 + ((h >> 9) % 70);            // 18%..88% of the radius
+      var x = 50 + Math.cos(angle) * radius * 0.46;
+      var y = 50 + Math.sin(angle) * radius * 0.46;
+      var b = document.createElement('div');
+      var many = d.ports && d.ports.length > 4;
+      b.className = 'blip' + (many ? ' host' : '');
+      b.style.left = x.toFixed(1) + '%';
+      b.style.top  = y.toFixed(1) + '%';
+      b.style.animationDelay = ((h % 25) / 10).toFixed(1) + 's';
+      scope.appendChild(b);
+    });
+  })();
+</script>
 </body>
 </html>
